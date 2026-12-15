@@ -120,7 +120,7 @@ check("get_item error surfaces Jellyfin message", e and "404" in t_ and "Item no
 t_, e = call("list_libraries")
 check("list_libraries", not e and "Movies [movies, 42 movies] id=lib-movies" in t_ and "/media/movies" in t_ and "Shows [tvshows" in t_, t_)
 t_, e = call("latest_added", {"limit": 5})
-check("latest_added", not e and t_.startswith("Recently added") and "Severance" in t_)
+check("latest_added", not e and t_.startswith("Recently added") and "Severance" in t_ and "- South Park S29E06 [Episode" in t_ and 'Odd Show "Extras"' in t_ and "?" not in t_, t_)
 t_, e = call("continue_watching")
 check("continue_watching", not e and "In progress:" in t_ and "Arrival" in t_ and 'Severance S01E02 "Half Loop"' in t_, t_)
 t_, e = call("list_episodes", {"series_id": "s1", "season": 1})
@@ -149,7 +149,7 @@ t_, e = call("send_message", {"session_id": "sess-tv", "text": "Dinner!"})
 check("send_message", not e and last("POST", "/Sessions/sess-tv/Message")["body"] == {"Header": "Message", "Text": "Dinner!", "TimeoutMs": 8000})
 
 t_, e = call("server_status")
-check("server_status", not e and "Jellyfin 12.1.0" in t_ and "Restart pending" in t_ and "Movies 120" in t_ and "Streams now: 1 (1 transcoding)" in t_
+check("server_status", not e and "Jellyfin 12.1.0" in t_ and "Platform: Linux" in t_ and "Restart pending" in t_ and "Movies 120" in t_ and "Streams now: 1 (1 transcoding)" in t_
       and "Scan Media Library 40%" in t_ and "Generate Trickplay Images (Failed)" in t_ and "Failed login by bob" in t_, t_)
 t_, e = call("scan_library")
 check("scan all", not e and last("POST", "/Library/Refresh"))

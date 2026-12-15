@@ -41,7 +41,7 @@ http
       case "GET /Items/missing": return send(404, { title: "Not Found", detail: "Item not found" });
       case "GET /UserViews": return send(200, { Items: [{ Id: "lib-movies", Name: "Movies", CollectionType: "movies" }, { Id: "lib-tv", Name: "Shows", CollectionType: "tvshows" }] });
       case "GET /Library/VirtualFolders": return send(200, [{ ItemId: "lib-movies", Locations: ["/media/movies"] }]);
-      case "GET /Items/Latest": return send(200, [series, movie]);
+      case "GET /Items/Latest": return send(200, [series, movie, { Id: "o1", Name: "South Park S29E06", Type: "Episode", ParentIndexNumber: 29, IndexNumber: 6 }, { Id: "o2", Name: "Extras", Type: "Episode", SeriesName: "Odd Show" }]);
       case "GET /UserItems/Resume": return send(200, { Items: [movie] });
       case "GET /Shows/NextUp": return send(200, { Items: [{ ...ep, Id: "e2", IndexNumber: 2, Name: "Half Loop", UserData: {} }] });
       case "GET /Shows/s1/Episodes": return send(200, { Items: [ep], TotalRecordCount: 1 });

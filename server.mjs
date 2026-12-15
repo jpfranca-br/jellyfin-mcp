@@ -168,7 +168,9 @@ const pad2 = (n) => String(n ?? "?").padStart(2, "0");
 
 function itemTitle(i) {
   if (i.Type === "Episode") {
-    return `${i.SeriesName || "?"} S${pad2(i.ParentIndexNumber)}E${pad2(i.IndexNumber)} "${i.Name}"`;
+    const num = i.IndexNumber != null ? `${i.ParentIndexNumber != null ? `S${pad2(i.ParentIndexNumber)}` : ""}E${pad2(i.IndexNumber)}` : "";
+    if (!i.SeriesName) return `${i.Name}${num && !i.Name.includes(num) ? ` (${num})` : ""}`; // episode not linked to a series
+    return `${i.SeriesName}${num ? ` ${num}` : ""} "${i.Name}"`;
   }
   if (i.Type === "Season") return `${i.SeriesName || ""} — ${i.Name}`.trim();
   if (i.Type === "Audio") return `${(i.Artists || []).join(", ") || i.AlbumArtist || "?"} — ${i.Name}${i.Album ? ` (${i.Album})` : ""}`;
@@ -656,11 +658,9 @@ async function serverStatus() {
     jf("GET", "/ScheduledTasks", { query: { isHidden: false } }).catch(() => []),
     jf("GET", "/System/ActivityLog/Entries", { query: { minDate: day, limit: 200 } }).catch(() => null),
   ]);
-  const out = [
-    `# ${info.ServerName} — Jellyfin ${info.Version}`,
-    `OS: ${info.OperatingSystemDisplayName || info.OperatingSystem || "?"}${info.SystemArchitecture ? ` (${info.SystemArchitecture})` : ""}` +
-      `${info.PackageName ? ` · package ${info.PackageName}` : ""}`,
-  ];
+  const out = [`# ${info.ServerName} — Jellyfin ${info.Version}`];
+  const os = [info.OperatingSystemDisplayName || info.OperatingSystem, info.SystemArchitecture, info.PackageName && `package ${info.PackageName}`].filter(Boolean);
+  if (os.length) out.push(`Platform: ${os.join(" · ")}`);
   if (info.HasPendingRestart) out.push("⚠ Restart pending (an update or plugin change needs a restart).");
   if (info.HasUpdateAvailable) out.push("⚠ Update available.");
   if (counts) {
