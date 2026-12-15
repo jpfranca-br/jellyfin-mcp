@@ -1,0 +1,19 @@
+name: jellyfin-mcp
+
+services:
+  jellyfin-mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+    volumes:
+      - jellyfin-mcp-data:/data
+    ports:
+      # Where Cloudflare Tunnel reaches the app. Set BIND in .env:
+      #   127.0.0.1:8081       cloudflared installed on this host (default)
+      #   <internal-ip>:8081   cloudflared in Docker or on another machine
+      - "${BIND:-127.0.0.1:8081}:8080"
+
+volumes:
+  jellyfin-mcp-data:
